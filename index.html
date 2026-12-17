@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de QI en ligne</title>
+<meta name="claude:search" content="Test de QI chronométré en français : suites, vocabulaire, logique, matrices visuelles et mémoire. À la fin, une estimation indicative du score avec courbe de répartition et correction.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mut:#5a6780;--line:#cdd5e3;--acc:#2447d6;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--card:#19233a;--ink:#e8edf8;--mut:#9ba8c2;--line:#33415f;--acc:#8aa2ff;--on:#0f1626;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1626;--card:#19233a;--ink:#e8edf8;--mut:#9ba8c2;--line:#33415f;--acc:#8aa2ff;--on:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 12px}h2{font-size:1.25rem;margin:0 0 18px}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:.9rem}
+button,input{font:inherit;color:inherit;border-radius:4px;border:1.5px solid var(--line);background:var(--card);padding:12px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;width:100%}
+.top{display:flex;justify-content:space-between;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);margin-bottom:16px}.bar i{display:block;height:100%;background:var(--acc)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center;margin-bottom:20px}
+.cell{height:80px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:2rem}
+svg{max-width:100%;display:block;margin:auto}
+.big{font-size:2.3rem;font-weight:700;letter-spacing:.12em;text-align:center;margin:20px 0}
+input{width:100%;margin-bottom:10px;text-align:center;font-size:1.3rem}
+.score{font-size:5rem;font-weight:700;line-height:1;text-align:center;color:var(--acc)}
+.row{margin:10px 0}details{margin:18px 0}li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main><div class="card" id="app"></div></main>
+<script>
+const app=document.getElementById('app');
+// formes : s=0 rond, 1 carré, 2 triangle ; f=0 vide, 1 grisé, 2 plein
+function shapes(s,n,f){let o='';for(let i=0;i<n;i++){const x=32+(i-(n-1)/2)*21,a=`fill="${f?'currentColor':'none'}" fill-opacity="${f==1?.35:1}" stroke="currentColor" stroke-width="2"`;
+o+=s==0?`<circle cx="${x}" cy="32" r="9" ${a}/>`:s==1?`<rect x="${x-9}" y="23" width="18" height="18" ${a}/>`:`<path d="M${x} 22L${x+10} 41H${x-10}Z" ${a}/>`}
+return `<svg width="68" height="68" viewBox="0 0 64 64">${o}</svg>`}
+function arrow(d){return `<svg width="60" height="60" viewBox="0 0 64 64"><path transform="rotate(${d} 32 32)" d="M32 6L48 28H37V56H27V28H16Z" fill="currentColor"/></svg>`}
+const segs=['M10 10H54','M54 10V54','M54 54H10','M10 54V10','M10 10L54 54','M54 10L10 54'];
+function lines(m){return `<svg width="60" height="60" viewBox="0 0 64 64"><path d="${segs.filter((_,i)=>m>>i&1).join('')}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`}
+const N='Numérique',V='Verbal',L='Logique',S='Visuel',M='Mémoire';
+// [catégorie, difficulté, question, choix (le premier est juste), cellules de matrice]
+const Q=[
+[N,1,'2, 4, 8, 16, … ?',['32','24','30','20','64']],
+[V,1,'La main est au gant ce que le pied est à…',['la chaussette','la cheville','l’orteil','la marche','la jambe']],
+[L,1,'Tous les Bloups sont des Razzis. Tous les Razzis sont des Lomes. Donc…',['tous les Bloups sont des Lomes','tous les Lomes sont des Bloups','aucun Bloup n’est un Lome','on ne peut rien conclure']],
+[S,1,'Quelle case complète la grille ?',[shapes(2,3,0),shapes(2,2,0),shapes(1,3,0),shapes(0,3,0),shapes(2,3,2),shapes(1,2,0)],[0,1,2,3,4,5,6,7].map(i=>shapes(i%3,(i/3|0)+1,0))],
+[V,1,'Quel est l’intrus ?',['Flûte','Violon','Harpe','Guitare','Contrebasse']],
+[N,2,'3, 6, 11, 18, 27, … ?',['38','36','39','35','41']],
+[L,1,'Léa est plus grande que Max. Tom est plus petit que Max. Qui est le plus petit ?',['Tom','Max','Léa','Impossible à dire']],
+[M,2,'seq:729416',['614927']],
+[L,2,'Une batte et une balle coûtent 1,10 € en tout. La batte coûte 1 € de plus que la balle. Combien coûte la balle ?',['0,05 €','0,10 €','0,15 €','0,01 €','1,00 €']],
+[V,2,'Quel mot est le contraire d’« éphémère » ?',['Durable','Fragile','Bref','Ancien','Soudain']],
+[S,2,'Quelle case complète la grille ?',[arrow(270),arrow(225),arrow(315),arrow(90),arrow(0),arrow(180)],[0,1,2,3,4,5,6,7].map(i=>arrow((i/3|0)*90+i%3*45))],
+[N,2,'5, 11, 23, 47, … ?',['95','94','71','93','101']],
+[L,2,'5 machines fabriquent 5 pièces en 5 minutes. Combien de temps faut-il à 100 machines pour fabriquer 100 pièces ?',['5 min','100 min','20 min','1 min','50 min']],
+[V,2,'Le thermomètre est à la température ce que le baromètre est à…',['la pression','la pluie','l’humidité','le vent','l’altitude']],
+[S,2,'Quelle case complète la grille ?',[shapes(1,1,2),shapes(1,1,1),shapes(0,1,2),shapes(2,1,2),shapes(1,1,0),shapes(0,1,1)],[0,1,2,3,4,5,6,7].map(i=>shapes(((i/3|0)+i%3)%3,1,i%3))],
+[N,2,'2, 6, 12, 20, 30, … ?',['42','40','36','44','48']],
+[L,2,'Des nénuphars doublent de surface chaque jour et couvrent tout l’étang en 48 jours. En combien de jours en couvrent-ils la moitié ?',['47','24','46','12','36']],
+[M,3,'seq2:58317294',['58317294']],
+[L,2,'S’il pleut, le sol est mouillé. Le sol n’est pas mouillé. Donc…',['il ne pleut pas','il pleut peut-être','il a plu hier','on ne peut rien conclure']],
+[N,3,'4, 5, 8, 10, 16, 20, 32, … ?',['40','64','36','44','48']],
+[S,3,'Quelle case complète la grille ? Cherchez la règle entre les trois cases d’une ligne.',[lines(19),lines(55),lines(36),lines(23),lines(17),lines(3)],[3,6,5,24,9,17,53,38].map(lines)],
+[V,3,'« Prolixe » est le plus proche de…',['bavard','productif','précis','confus','généreux']]
+];
+let i,got,order,end,timer,wait;
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function home(){app.innerHTML=`<h1>Test de raisonnement et de QI</h1><p>${Q.length} questions, 15 minutes : nombres, mots, logique, matrices et mémoire.</p><p>Installez-vous au calme, sans calculatrice ni prise de notes. Il n’y a pas de retour en arrière.</p><p class="mut">Estimation pour le divertissement : ce test n’est ni étalonné ni validé scientifiquement.</p><button class="go" id="s">Commencer le test</button>`;
+document.getElementById('s').onclick=()=>{i=0;got=[];end=Date.now()+900000;clearInterval(timer);timer=setInterval(tick,500);show()}}
+const left=()=>Math.max(0,Math.ceil((end-Date.now())/1000));
+function tick(){const t=left(),e=document.getElementById('t');if(e)e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)result()}
+function next(v){got[i]=v;i++;i<Q.length?show():result()}
+function show(){clearTimeout(wait);const[c,,q,ch,g]=Q[i];
+app.innerHTML=`<div class="top mut"><span>Question ${i+1} sur ${Q.length} (${c.toLowerCase()})</span><span id="t"></span></div><div class="bar"><i style="width:${i/Q.length*100}%"></i></div><div id="z"></div>`;tick();
+const z=document.getElementById('z');
+if(c==M){const inv=q.startsWith('seq:'),num=q.split(':')[1];
+z.innerHTML=`<h2>Mémorisez ces chiffres. Ils disparaissent dans 5 secondes.</h2><div class="big">${num}</div>`;
+wait=setTimeout(()=>{z.innerHTML=`<h2>Retapez les chiffres ${inv?'à l’envers, du dernier au premier':'dans le même ordre'}.</h2><input id="in" inputmode="numeric" autocomplete="off" aria-label="Votre réponse"><button class="go" id="ok">Valider</button>`;
+const f=document.getElementById('in'),send=()=>next(f.value.replace(/\D/g,''));f.focus();document.getElementById('ok').onclick=send;f.onkeydown=e=>{if(e.key=='Enter')send()}},5000);return}
+z.innerHTML=`<h2>${q}</h2>${g?`<div class="grid">${g.map(x=>`<div class="cell">${x}</div>`).join('')}<div class="cell">?</div></div>`:''}<div class="opts"></div>`;
+mix(ch).forEach(o=>{const b=document.createElement('button');b.innerHTML=o;b.onclick=()=>next(o);z.lastChild.appendChild(b)})}
+function cdf(z){const t=1/(1+.2316419*Math.abs(z)),p=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function result(){clearInterval(timer);clearTimeout(wait);
+let s=0,max=0;const cat={};Q.forEach((q,k)=>{const ok=got[k]===q[3][0];max+=q[1];cat[q[0]]??=[0,0];cat[q[0]][1]++;if(ok){s+=q[1];cat[q[0]][0]++}});
+const r=s/max*4,pts=[70,85,100,118,140],k=Math.min(3,r|0),iq=Math.round(pts[k]+(pts[k+1]-pts[k])*(r-k)),low=iq<80;
+const X=v=>(v-55)/90*300,Y=v=>90-80*Math.exp(-(((v-100)/15)**2)/2);
+let d='';for(let v=55;v<=145;v+=3)d+=(d?'L':'M')+X(v)+' '+Y(v);
+const pc=Math.min(99,Math.round(cdf((iq-100)/15)*100));
+app.innerHTML=`<h2>Votre résultat estimé</h2><div class="score">${low?'< 80':iq}</div><p style="text-align:center">${low?'Trop peu de bonnes réponses pour une estimation fiable.':`Fourchette probable : ${iq-8} à ${iq+8}. Au-dessus d’environ ${pc} % de la population, sur l’échelle théorique.`}</p>
+<svg viewBox="0 0 300 108" width="100%" role="img" aria-label="Position sur la courbe des QI"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="${X(Math.max(70,iq))}" x2="${X(Math.max(70,iq))}" y1="4" y2="92" style="stroke:var(--acc)" stroke-width="3"/>${[70,85,100,115,130].map(v=>`<text x="${X(v)}" y="105" font-size="9" text-anchor="middle" fill="currentColor">${v}</text>`).join('')}</svg>
+${Object.entries(cat).map(([n,[a,b]])=>`<div class="row">${n} : ${a} sur ${b}<div class="bar" style="margin:4px 0"><i style="width:${a/b*100}%"></i></div></div>`).join('')}
+<details><summary>Voir les réponses manquées</summary><ul>${Q.map((q,k)=>got[k]===q[3][0]?'':`<li>Question ${k+1} : ${q[0]==M?q[3][0]:q[4]?`${q[2]} ${q[3][0]}`:`${q[2]} <b>${q[3][0]}</b>`}</li>`).join('')}</ul></details>
+<p class="mut">Ce score est indicatif. Seul un test passé avec un psychologue (le WAIS, par exemple) mesure réellement un QI. La fatigue et le stress font aussi varier le résultat.</p><button class="go" id="s">Recommencer</button>`;
+document.getElementById('s').onclick=home}
+home();
+</script>
+</body>
+</html>
